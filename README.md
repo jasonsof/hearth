@@ -64,9 +64,10 @@ Min SDK 26, target 34. The hub is reached over plain HTTP on the LAN, so
 ## ⚠️ Verify the write payloads
 Reads are confirmed against a live hub. The **write** payloads (`iMode` / `fBoostSP` /
 `iBoostTimeRemaining` / `objTimer`) are reverse-engineered and centralised in `HubClient.kt`.
-**Test them on one room first** (e.g. the Spare Room) before trusting them house-wide.
-Schedule writes are gated behind an experimental toggle (off by default) — until then,
-schedule edits update the twin only.
+Immediate control (setpoint/mode/boost/plug) and **weekly schedule writes** are all live.
+Because the `objTimer` schedule format hasn't been round-tripped against a hub yet, **test it
+on one room first** (e.g. the Spare Room) — a wrong shape could overwrite that room's
+programme — then trust it house-wide.
 
 ## Roadmap
 - Confirm/adjust the hub write payloads and the mode→label mapping.

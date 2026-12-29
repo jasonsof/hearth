@@ -56,10 +56,6 @@ class HubBridge(
 
     @JavascriptInterface
     fun setSchedule(id: Int, schedJson: String) = scope.launch {
-        if (!Prefs.flag(ctx, Prefs.K_SCHED_WRITE)) {
-            result(true, "Saved to twin (schedule writes off)")
-            return@launch
-        }
         hub.setSchedule(id, schedJson).reportThen(id)
     }
 

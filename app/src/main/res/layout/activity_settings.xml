@@ -26,11 +26,6 @@
             android:text="@string/s_kiosk" android:textColor="@color/text"
             android:paddingVertical="12dp" />
 
-        <androidx.appcompat.widget.SwitchCompat android:id="@+id/sw_sched"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/s_sched" android:textColor="@color/text"
-            android:paddingVertical="12dp" />
-
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/s_note" android:textColor="@color/muted"
             android:textSize="12sp" android:layout_marginTop="6dp" android:layout_marginBottom="20dp" />

@@ -15,7 +15,6 @@ class SettingsActivity : AppCompatActivity() {
         bindSwitch(R.id.sw_dashboard, Prefs.K_DASHBOARD)
         bindSwitch(R.id.sw_boot, Prefs.K_BOOT)
         bindSwitch(R.id.sw_kiosk, Prefs.K_KIOSK)
-        bindSwitch(R.id.sw_sched, Prefs.K_SCHED_WRITE)
 
         findViewById<Button>(R.id.edit_hub).setOnClickListener {
             startActivity(Intent(this, SetupActivity::class.java))
