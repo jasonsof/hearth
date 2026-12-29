@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="28dp">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/settings_title" android:textColor="@color/text"
+            android:textSize="22sp" android:textStyle="bold" android:layout_marginBottom="18dp" />
+
+        <androidx.appcompat.widget.SwitchCompat android:id="@+id/sw_dashboard"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/s_dashboard" android:textColor="@color/text"
+            android:paddingVertical="12dp" />
+
+        <androidx.appcompat.widget.SwitchCompat android:id="@+id/sw_boot"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/s_boot" android:textColor="@color/text"
+            android:paddingVertical="12dp" />
+
+        <androidx.appcompat.widget.SwitchCompat android:id="@+id/sw_kiosk"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/s_kiosk" android:textColor="@color/text"
+            android:paddingVertical="12dp" />
+
+        <androidx.appcompat.widget.SwitchCompat android:id="@+id/sw_sched"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/s_sched" android:textColor="@color/text"
+            android:paddingVertical="12dp" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/s_note" android:textColor="@color/muted"
+            android:textSize="12sp" android:layout_marginTop="6dp" android:layout_marginBottom="20dp" />
+
+        <Button android:id="@+id/edit_hub" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/s_edit_hub"
+            android:layout_marginBottom="10dp" />
+        <Button android:id="@+id/back_dash" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/s_back"
+            android:layout_marginBottom="10dp" />
+        <Button android:id="@+id/exit" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/s_exit" />
+    </LinearLayout>
+</ScrollView>

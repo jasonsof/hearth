@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Hearth</string>
+    <string name="tile_boost">Boost Lounge</string>
+
+    <string name="setup_title">Connect your Genius Hub</string>
+    <string name="setup_blurb">These stay on this device — the password is sealed in the Android Keystore and never leaves the tablet.</string>
+    <string name="hint_host">Hub IP (e.g. 192.168.0.197)</string>
+    <string name="hint_port">Port (1223)</string>
+    <string name="hint_user">Hub username</string>
+    <string name="hint_pass">Hub password</string>
+    <string name="test">Test connection</string>
+    <string name="save">Save &amp; open dashboard</string>
+
+    <string name="settings_title">Hearth settings</string>
+    <string name="s_dashboard">Dashboard mode (keep screen on)</string>
+    <string name="s_boot">Launch on boot</string>
+    <string name="s_kiosk">Kiosk / wall mode (pin screen)</string>
+    <string name="s_sched">Write schedules to hub (experimental)</string>
+    <string name="s_edit_hub">Edit hub connection</string>
+    <string name="s_back">Back to dashboard</string>
+    <string name="s_exit">Exit to launcher</string>
+    <string name="s_note">Home and Recents always leave the app. Kiosk mode is opt-in; the standard unpin gesture still exits.</string>
+</resources>
