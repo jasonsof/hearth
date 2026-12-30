@@ -163,6 +163,23 @@
   .ev .en{font-size:12.5px;font-weight:600;line-height:1.25;word-break:break-word}
   .ev .badge{font-size:10px;color:var(--mut2);margin-top:1px}
   .empty{color:var(--mut2);font-size:11px;text-align:center;padding:10px 4px}
+  /* dashboard week band (top of landing) */
+  #weekBand{flex:0 0 auto;max-height:40vh;display:flex;flex-direction:column;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.015),transparent);overflow:hidden}
+  .bandhd{display:flex;align-items:center;gap:10px;padding:8px 16px 6px}
+  .bandhd h3{margin:0;font-size:12px;color:var(--mut);letter-spacing:.4px;font-weight:600;text-transform:uppercase}
+  .bandgrid{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);overflow:hidden}
+  .bandcol{background:var(--bg);padding:7px 9px;display:flex;flex-direction:column;gap:3px;cursor:pointer;overflow:hidden}
+  .bandcol.today{background:rgba(110,168,255,.07)}
+  .bandcol .bh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+  .bandcol .bh .dn{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+  .bandcol .bh .dd{font-size:15px;font-weight:650}
+  .bandcol.today .dd{color:var(--accent)}
+  .bandev{display:flex;align-items:center;gap:7px;font-size:11.5px;line-height:1.3}
+  .bandev i{width:7px;height:7px;border-radius:2px;flex:none}
+  .bandev .tm{color:var(--mut2);font-size:10px;font-variant-numeric:tabular-nums;min-width:30px;flex:none}
+  .bandev .tx{color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bandcol .bmore{font-size:10px;color:var(--mut2)}
+  .bandcol .bnone{font-size:11px;color:var(--mut2)}
   @media(max-width:860px){.plugs{display:none}.drawer{width:100%}.legend{display:none}}
 </style>
 </head>
@@ -182,6 +199,11 @@
       <span class="chip">🪫 <b id="lowBatt">—</b></span>
     </div>
   </header>
+
+  <div id="weekBand">
+    <div class="bandhd"><h3>This Week</h3></div>
+    <div class="bandgrid" id="bandGrid"></div>
+  </div>
 
   <div class="stage">
     <div class="scene" id="scene">
@@ -602,7 +624,7 @@ const CAL=(function(){
     return d;}
   function overlaps(e,day){const n=new Date(day);n.setDate(n.getDate()+1);return e._s<n&&e._e>day;}
   function dedupe(list){const seen=new Set();return (list||[]).filter(e=>{const k=(e.title||'')+'|'+e.start+'|'+e.end;if(seen.has(k))return false;seen.add(k);return true;});}
-  function demo(){const ws=weekStart.getTime(),d=(day,h,m)=>ws+day*864e5+h*36e5+(m||0)*6e4,me='jason',her='sarah';
+  function demo(baseMs){const ws=baseMs||weekStart.getTime(),d=(day,h,m)=>ws+day*864e5+h*36e5+(m||0)*6e4,me='jason',her='sarah';
     return [
       {title:'Workout',start:d(1,6,30),end:d(1,7,30),owner:me,calendar:'Family'},
       {title:'Workout',start:d(1,18,0),end:d(1,19,0),owner:me,calendar:'Family'},
@@ -614,21 +636,43 @@ const CAL=(function(){
       {title:'Parents visiting',start:d(6,0,0),end:d(7,0,0),allDay:true,owner:her,calendar:'Family'},
     ];
   }
+  function openFull(){weekStart=mondayOf(new Date());expanded.clear();document.getElementById('calRoot').classList.remove('hide');load();}
+  function band(){
+    const bs=mondayOf(new Date());
+    if(window.Cal&&Cal.week){ try{const j=JSON.parse(Cal.week(String(bs.getTime())));if(j.error){bandRender(null,bs,j.error);return;}bandRender(j.events||[],bs);}catch(e){bandRender(null,bs,'read');} }
+    else bandRender(demo(bs.getTime()),bs);
+  }
+  function bandRender(events,bs,err){
+    const g=gid('bandGrid'); if(!g)return; g.innerHTML=''; colorMap={};
+    if(err){ g.innerHTML='<div class="bnone" style="grid-column:1/-1;padding:14px 16px">'+(err==='permission'?'Calendar access needed — <button class="cardlink" onclick="Cal.requestPermission&&Cal.requestPermission()">Allow</button>':"Couldn't read the calendar")+'</div>'; return; }
+    const evs=dedupe(events).map(e=>({...e,_s:new Date(e.start),_e:new Date(e.end)}));
+    const today=new Date(); today.setHours(0,0,0,0);
+    for(let i=0;i<7;i++){
+      const day=new Date(bs); day.setDate(day.getDate()+i);
+      const col=document.createElement('div'); col.className='bandcol'+(day.getTime()===today.getTime()?' today':''); col.onclick=openFull;
+      col.innerHTML=`<div class="bh"><span class="dn">${DNAMES[i]}</span><span class="dd">${day.getDate()}</span></div>`;
+      const dayEvs=evs.filter(e=>overlaps(e,day)).sort((a,b)=>(b.allDay?1:0)-(a.allDay?1:0)||a._s-b._s);
+      if(!dayEvs.length){const n=document.createElement('div');n.className='bnone';n.textContent='—';col.appendChild(n);}
+      else{ dayEvs.slice(0,4).forEach(e=>{const c=ownerColor(e.owner||e.calendar||'');const r=document.createElement('div');r.className='bandev';r.innerHTML=`<i style="background:${c}"></i><span class="tm">${e.allDay?'all':hhmm(e._s)}</span><span class="tx">${esc(e.title||'')}</span>`;col.appendChild(r);});
+        if(dayEvs.length>4){const m=document.createElement('div');m.className='bmore';m.textContent='+'+(dayEvs.length-4)+' more';col.appendChild(m);} }
+      g.appendChild(col);
+    }
+  }
   return {
-    load,
+    load, band, open:openFull,
     show(){load();},
     go(n){weekStart=new Date(weekStart);weekStart.setDate(weekStart.getDate()+n*7);expanded.clear();load();},
     today(){weekStart=mondayOf(new Date());expanded.clear();load();}
   };
 })();
-window.Cal_onPerm=()=>CAL.load();
+window.Cal_onPerm=()=>{CAL.load();CAL.band();};
 /* app-level navigation between Heat and Week */
 $('#toCal').onclick=()=>{$('#calRoot').classList.remove('hide');CAL.show();};
 $('#toHeat').onclick=()=>$('#calRoot').classList.add('hide');
 $('#calPrev').onclick=()=>CAL.go(-1);
 $('#calNext').onclick=()=>CAL.go(1);
 $('#calToday').onclick=()=>CAL.today();
-if(SHELL)setInterval(()=>{ if(!$('#calRoot').classList.contains('hide'))CAL.load(); },60000);
+if(SHELL)setInterval(()=>{ CAL.band(); if(!$('#calRoot').classList.contains('hide'))CAL.load(); },60000);
 
 /* ===== Native shell bridge (Hearth Android WebView) =====
    In the browser this is inert (window.Hub is undefined) → seeded demo.
@@ -648,7 +692,7 @@ function applyLive(d){ if(!d)return;
   renderHouse(); renderPlugs(); if(selected)drawDrawer();
 }
 
-renderClock();renderHouse();renderPlugs();
+renderClock();renderHouse();renderPlugs();CAL.band();
 if(SHELL){document.body.classList.add('shell');HUB('refresh');setInterval(()=>HUB('refresh'),30000);}
 </script>
 </body>
