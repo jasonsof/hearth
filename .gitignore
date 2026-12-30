@@ -22,3 +22,6 @@ build/
 *.jks
 *.keystore
 keystore.properties
+# ...except the fixed DEBUG keystore, committed on purpose so every CI build shares
+# one signature and installs over the top. Standard public debug creds — not a release key.
+!app/debug.keystore
