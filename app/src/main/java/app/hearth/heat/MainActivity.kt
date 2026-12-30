@@ -35,6 +35,7 @@ class MainActivity : AppCompatActivity() {
             settings.mediaPlaybackRequiresUserGesture = false
             setBackgroundColor(0xFF0A0D14.toInt())
             addJavascriptInterface(HubBridge(this@MainActivity, this), "Hub")
+            addJavascriptInterface(CalBridge(this@MainActivity, this), "Cal")
             // long-press anywhere opens the app's own Settings (the escape hatch).
             setOnLongClickListener {
                 startActivity(Intent(this@MainActivity, SettingsActivity::class.java)); true
@@ -48,7 +49,15 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() }
         })
 
-        ensureNotificationPermission()
+        ensurePermissions()
+    }
+
+    fun requestCalendarPermission() =
+        requestPermissions(arrayOf(android.Manifest.permission.READ_CALENDAR), 2)
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (::web.isInitialized) web.evaluateJavascript("window.Cal_onPerm&&Cal_onPerm()", null)
     }
 
     override fun onResume() {
@@ -80,11 +89,13 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) { }
     }
 
-    private fun ensureNotificationPermission() {
+    private fun ensurePermissions() {
+        val want = ArrayList<String>()
+        if (checkSelfPermission(android.Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED)
+            want.add(android.Manifest.permission.READ_CALENDAR)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-            != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
-        }
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            want.add(android.Manifest.permission.POST_NOTIFICATIONS)
+        if (want.isNotEmpty()) requestPermissions(want.toTypedArray(), 1)
     }
 }
